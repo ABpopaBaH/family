@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中文家庭称呼学习 (Изучаем членов семьи)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Nunito:wght@400;700&display=swap');
+
+        :root {
+            --macaron-pink: #FFD1DC;
+            --macaron-blue: #B2E2F2;
+            --macaron-yellow: #FFF9C4;
+            --macaron-green: #C1E1C1;
+            --macaron-purple: #E0BBE4;
+        }
+
+        body {
+            font-family: 'Nunito', 'ZCOOL KuaiLe', sans-serif;
+            background-color: #FDFBF7;
+            touch-action: manipulation;
+        }
+
+        .kawaii-card {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+
+        .kawaii-card:hover {
+            transform: scale(1.05) rotate(2deg);
+        }
+
+        .kawaii-card:active {
+            transform: scale(0.95);
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            z-index: 1000;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .shake-effect {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .bubble {
+            border-radius: 30px;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Header Section -->
+    <header class="text-center mb-10 animate__animated animate__fadeInDown">
+        <div class="inline-block bg-pink-100 px-6 py-2 rounded-full text-pink-500 font-bold mb-4 shadow-sm">
+            你好！ (Привет!) 👋
+        </div>
+        <h1 class="text-3xl md:text-5xl font-bold text-gray-800 mb-2">
+            中文家庭称呼学习
+        </h1>
+        <p class="text-xl text-gray-500">Изучаем членов семьи на <span class="text-pink-400">китайском</span></p>
+    </header>
+
+    <main class="max-w-6xl mx-auto">
+        
+        <!-- Tabs -->
+        <div class="flex justify-center space-x-4 mb-8">
+            <button onclick="switchMode('learn')" id="btn-learn" class="px-8 py-3 rounded-full bg-sky-400 text-white font-bold shadow-lg transform hover:scale-105 transition">
+                学习 (Учить)
+            </button>
+            <button onclick="switchMode('quiz')" id="btn-quiz" class="px-8 py-3 rounded-full bg-white text-sky-400 font-bold border-2 border-sky-400 shadow-md transform hover:scale-105 transition">
+                测试 (Тест)
+            </button>
+        </div>
+
+        <!-- Learning Section -->
+        <div id="section-learn" class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <!-- Cards will be injected here -->
+        </div>
+
+        <!-- Quiz Section (Hidden by default) -->
+        <div id="section-quiz" class="hidden max-w-2xl mx-auto bg-white p-8 rounded-3xl shadow-xl border-4 border-amber-100 text-center animate__animated animate__fadeIn">
+            <div id="quiz-question" class="mb-8">
+                <p class="text-gray-400 text-sm mb-2">Нажмите на правильный вариант:</p>
+                <h2 id="target-ru" class="text-4xl font-bold text-sky-600">...</h2>
+            </div>
+            <div id="quiz-options" class="grid grid-cols-2 gap-4">
+                <!-- Options will be injected here -->
+            </div>
+            <div id="quiz-feedback" class="mt-6 h-8 font-bold"></div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-16 text-center text-gray-400 text-sm">
+        <p>Создано для маленьких учеников 🌸 Учись с удовольствием!</p>
+    </footer>
+
+    <script>
+        const familyData = [
+            { zh: '爸爸', py: 'bàba', ru: 'Папа', color: '#FFD1DC', icon: '👨' },
+            { zh: '妈妈', py: 'māma', ru: 'Мама', color: '#B2E2F2', icon: '👩' },
+            { zh: '哥哥', py: 'gēge', ru: 'Старший брат', color: '#FFF9C4', icon: '👦' },
+            { zh: '弟弟', py: 'dìdi', ru: 'Младший брат', color: '#C1E1C1', icon: '👶' },
+            { zh: '姐姐', py: 'jiějie', ru: 'Старшая сестра', color: '#E0BBE4', icon: '👧' },
+            { zh: '妹妹', py: 'mèimei', ru: 'Младшая сестра', color: '#FFDFBA', icon: '🧒' },
+            { zh: '叔叔', py: 'shūshu', ru: 'Дядя', color: '#BAE1FF', icon: '🤵' },
+            { zh: '阿姨', py: 'āyí', ru: 'Тетя', color: '#FFFFBA', icon: '👩‍🦰' }
+        ];
+
+        let currentQuizItem = null;
+
+        function init() {
+            renderLearnCards();
+            setupQuiz();
+        }
+
+        function renderLearnCards() {
+            const container = document.getElementById('section-learn');
+            container.innerHTML = familyData.map((item, index) => `
+                <div class="kawaii-card bg-white p-6 rounded-3xl shadow-md border-b-8 border-gray-100 text-center animate__animated animate__fadeInUp" 
+                     style="animation-delay: ${index * 0.1}s"
+                     onclick="handleCardClick(this, '${item.zh}', '${item.py}', '${item.ru}')">
+                    <div class="text-5xl mb-4">${item.icon}</div>
+                    <div class="text-2xl font-bold text-gray-800">${item.zh}</div>
+                    <div class="hidden-info mt-2 opacity-0 transition-opacity duration-300">
+                        <p class="text-sky-500 font-bold">${item.py}</p>
+                        <p class="text-gray-400 text-sm">${item.ru}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function handleCardClick(el, zh, py, ru) {
+            speak(zh);
+            const info = el.querySelector('.hidden-info');
+            info.classList.remove('opacity-0');
+            el.classList.add('animate__animated', 'animate__pulse');
+            setTimeout(() => el.classList.remove('animate__animated', 'animate__pulse'), 500);
+        }
+
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.8;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function switchMode(mode) {
+            const learnSec = document.getElementById('section-learn');
+            const quizSec = document.getElementById('section-quiz');
+            const btnLearn = document.getElementById('btn-learn');
+            const btnQuiz = document.getElementById('btn-quiz');
+
+            if (mode === 'learn') {
+                learnSec.classList.remove('hidden');
+                quizSec.classList.add('hidden');
+                btnLearn.className = "px-8 py-3 rounded-full bg-sky-400 text-white font-bold shadow-lg transform hover:scale-105 transition";
+                btnQuiz.className = "px-8 py-3 rounded-full bg-white text-sky-400 font-bold border-2 border-sky-400 shadow-md transform hover:scale-105 transition";
+            } else {
+                learnSec.classList.add('hidden');
+                quizSec.classList.remove('hidden');
+                btnQuiz.className = "px-8 py-3 rounded-full bg-amber-400 text-white font-bold shadow-lg transform hover:scale-105 transition";
+                btnLearn.className = "px-8 py-3 rounded-full bg-white text-amber-400 font-bold border-2 border-amber-400 shadow-md transform hover:scale-105 transition";
+                setupQuiz();
+            }
+        }
+
+        function setupQuiz() {
+            const randomIndex = Math.floor(Math.random() * familyData.length);
+            currentQuizItem = familyData[randomIndex];
+            document.getElementById('target-ru').innerText = currentQuizItem.ru;
+            document.getElementById('quiz-feedback').innerText = "";
+
+            const options = [...familyData].sort(() => 0.5 - Math.random()).slice(0, 4);
+            if (!options.find(o => o.zh === currentQuizItem.zh)) {
+                options[0] = currentQuizItem;
+            }
+            options.sort(() => 0.5 - Math.random());
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = options.map(opt => `
+                <button onclick="checkAnswer(this, '${opt.zh}')" 
+                        class="quiz-opt-btn p-4 rounded-2xl border-2 border-gray-100 bg-gray-50 hover:bg-sky-50 hover:border-sky-200 transition font-bold text-xl text-gray-700">
+                    ${opt.zh}
+                </button>
+            `).join('');
+        }
+
+        function checkAnswer(btn, selectedZh) {
+            if (selectedZh === currentQuizItem.zh) {
+                btn.classList.add('bg-green-100', 'border-green-400', 'text-green-600');
+                document.getElementById('quiz-feedback').innerText = "太棒了! (Отлично!) 🌟";
+                document.getElementById('quiz-feedback').classList.remove('text-red-500');
+                document.getElementById('quiz-feedback').classList.add('text-green-500');
+                createConfetti();
+                speak(selectedZh);
+                setTimeout(setupQuiz, 1500);
+            } else {
+                btn.classList.add('shake-effect', 'bg-red-100', 'border-red-400', 'text-red-600');
+                document.getElementById('quiz-feedback').innerText = "再试一次 (Попробуй еще раз) 🔄";
+                document.getElementById('quiz-feedback').classList.remove('text-green-500');
+                document.getElementById('quiz-feedback').classList.add('text-red-500');
+                setTimeout(() => {
+                    btn.classList.remove('shake-effect');
+                }, 400);
+            }
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 30; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.top = '-10px';
+                conf.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 70%)`;
+                conf.style.borderRadius = '50%';
+                document.body.appendChild(conf);
+
+                const animation = conf.animate([
+                    { transform: 'translateY(0) rotate(0)', opacity: 1 },
+                    { transform: `translateY(100vh) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                ], {
+                    duration: 1000 + Math.random() * 2000,
+                    easing: 'ease-out'
+                });
+
+                animation.onfinish = () => conf.remove();
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
